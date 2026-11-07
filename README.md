@@ -47,7 +47,7 @@ The project evolved through two major validation approaches:
 * **Key Insight:** The ~21% R² drop vs. random CV reflects **realistic generalization difficulty**—not model failure, but honest evaluation across thermally diverse neighborhoods.
 
 ### Model Outcomes Across 40 Spatial Folds (mean ± standard deviation)
-| Model            | R²               | MAE (°C)        | RMSE (°C)       | MAPE           | Correlation    |
+| Model            | R²               | MAE (normalized target units)        | RMSE (normalized target units)       | MAPE           | Correlation    |
 | ---------------- | ---------------- | --------------- | --------------- | -------------- | -------------- |
 | **XGBoost**      | 0.4331 ± 0.2029  | 0.0087 ± 0.0021 | 0.0109 ± 0.0026 | 0.87% ± 0.20%  | 0.683 ± 0.141  |
 | **HistGB**       | 0.4101 ± 0.2263  | 0.0088 ± 0.0022 | 0.0111 ± 0.0028 | 0.89% ± 0.22%  | 0.660 ± 0.154  |
@@ -62,10 +62,14 @@ The project evolved through two major validation approaches:
 - **ElasticNet fails** (negative R²), confirming UHI is **nonlinear and context-dependent**—linear models cannot capture it.  
 - All ensemble models achieve **MAE < 0.01°C** and **MAPE < 1%**, far below typical urban climate modeling thresholds (<1.0°C MAE, <10% MAPE).
 
-#### **Result Interpretation in Absolute UHI Temperature Terms:**
 
-The model does not predict temperature in degrees Celsius. It predicts a relative urban thermal intensity score, defined as the local thermal signal normalized by the citywide mean. An MAE of 0.009 therefore means the model’s predictions deviate by less than 1% of the city’s internal thermal contrast, which is sufficient to reliably distinguish urban hotspots from cool-spots. When interpreted against typical intra-urban temperature differences, this relative error corresponds to roughly one degree Celsius of uncertainty, but this mapping is illustrative rather than literal.
+### **Result Interpretation of Model Performance**
 
+The model predicts a normalized relative urban thermal intensity score rather than absolute temperature in degrees Celsius. Therefore, MAE and RMSE are expressed in normalized target units, not °C.
+
+XGBoost achieved the lowest MAE (0.0087) and RMSE (0.0109) across the 40 spatial validation folds, alongside the highest mean R² (0.4331). This indicates that it performed best among the evaluated models in predicting the normalized thermal intensity target.
+
+The relatively low MAE and RMSE indicate small average prediction errors within the target's normalized scale. However, these values should not be directly compared with temperature-based error benchmarks unless the predictions are first converted back to an appropriate physical temperature scale.
 ---
 
 ## What Drives Urban Heat? Feature Importance Evolution
@@ -84,7 +88,7 @@ The hierarchy follows physical energy dynamics: **surface heat → urban geometr
 ---
 
 ### Where Models Struggle: Residual Patterns by Cluster
-XGBoost residuals (MAE = 0.0120°C, RMSE = 0.0152°C) reveal systematic biases tied to urban form:
+XGBoost residuals (MAE = 0.0120 normalized target units, RMSE = 0.0152 normalized target units) reveal systematic prediction biases associated with different urban forms:
 - **Under-predicts heat** in dense, high-thermal-mass zones:  
   → Clusters 13 (–0.014), 23 (–0.011), 27 (–0.010)  
 - **Over-predicts** in open, vegetated areas:  
